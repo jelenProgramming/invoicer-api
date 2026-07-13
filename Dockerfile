@@ -1,8 +1,10 @@
 FROM php:8.3-cli
 
-# system deps and PHP extensions for SQLite and zip
-RUN apt-get update && apt-get install -y libzip-dev unzip git \
-    && docker-php-ext-install pdo pdo_sqlite zip \
+# system deps and PHP extensions Laravel + dompdf need (mbstring, gd, sqlite, zip, bcmath)
+RUN apt-get update && apt-get install -y \
+      libzip-dev libonig-dev libpng-dev libjpeg-dev libfreetype-dev libxml2-dev unzip git \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo pdo_sqlite zip mbstring gd bcmath \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

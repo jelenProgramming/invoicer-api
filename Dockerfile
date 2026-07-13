@@ -1,11 +1,9 @@
 FROM php:8.3-cli
 
-# system deps and PHP extensions Laravel + dompdf need (mbstring, gd, sqlite, zip, bcmath)
-RUN apt-get update && apt-get install -y \
-      libzip-dev libonig-dev libpng-dev libjpeg-dev libfreetype-dev libxml2-dev unzip git \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install pdo pdo_sqlite zip mbstring gd bcmath \
-    && rm -rf /var/lib/apt/lists/*
+# reliable extension installer: pulls all system deps automatically
+ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
+RUN chmod +x /usr/local/bin/install-php-extensions \
+    && install-php-extensions pdo_sqlite mbstring gd zip bcmath exif
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

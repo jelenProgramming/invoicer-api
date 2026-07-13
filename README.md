@@ -1,4 +1,4 @@
-# Invoicer — API
+# Invoicer - API
 
 A multi-user invoicing API for freelancers. Each user signs up, manages their
 own clients, builds invoices with line items, and downloads a polished PDF.

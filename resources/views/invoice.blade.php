@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <style>
+  /* DejaVu Sans comes bundled with dompdf and has full unicode, so €, č, š, ž all render */
   * { font-family: DejaVu Sans, sans-serif; }
   body { color: #1a1a1a; font-size: 13px; margin: 0; }
   .wrap { padding: 40px 44px; }
@@ -36,6 +37,7 @@
 </head>
 <body>
 <div class="wrap">
+  <!-- dompdf does not do flexbox or grid, so the layout is plain tables -->
   <table class="top">
     <tr>
       <td>

@@ -17,7 +17,7 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:6'],
         ]);
 
-        $user = User::create($data);
+        $user = User::create($data); // no Hash::make here, the 'hashed' cast on User does it
         $token = $user->createToken('api')->plainTextToken;
 
         return response()->json(['user' => $user, 'token' => $token], 201);
@@ -32,20 +32,20 @@ class AuthController extends Controller
 
         $user = User::where('email', $data['email'])->first();
 
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
+        if (! $user || ! Hash::check($data['password'], $user->password)) { // same message for both, so nobody can probe which emails exist
             throw ValidationException::withMessages([
                 'email' => 'Those credentials don\'t match.',
             ]);
         }
 
-        $token = $user->createToken('api')->plainTextToken;
+        $token = $user->createToken('api')->plainTextToken; // a new Sanctum token per login, the frontend sends it as Bearer
 
         return response()->json(['user' => $user, 'token' => $token]);
     }
 
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        $request->user()->currentAccessToken()->delete(); // only this device's token, other logins stay valid
 
         return response()->json(['message' => 'Logged out']);
     }

@@ -19,7 +19,7 @@ class Invoice extends Model
         'tax_rate' => 'decimal:2',
     ];
 
-    protected $appends = ['subtotal', 'tax', 'total'];
+    protected $appends = ['subtotal', 'tax', 'total']; // totals are always computed from the items, never stored, so they can't get out of sync
 
     public function user(): BelongsTo
     {
@@ -38,12 +38,17 @@ class Invoice extends Model
 
     public function getSubtotalAttribute(): float
     {
-        return round($this->items->sum(fn ($i) => $i->quantity * $i->unit_price), 2);
+        $subtotal = 0;
+        foreach ($this->items as $item) {
+            $subtotal += $item->quantity * $item->unit_price;
+        }
+
+        return round($subtotal, 2);
     }
 
     public function getTaxAttribute(): float
     {
-        return round($this->subtotal * ($this->tax_rate / 100), 2);
+        return round($this->subtotal * ($this->tax_rate / 100), 2); // tax_rate is a percent, 22 means 22%
     }
 
     public function getTotalAttribute(): float

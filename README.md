@@ -4,6 +4,9 @@ A multi-user invoicing API for freelancers. Each user signs up, manages their
 own clients, builds invoices with line items, and downloads a polished PDF.
 Built with Laravel + Sanctum (token auth) + dompdf.
 
+- Live app: https://invoicer-web-five.vercel.app
+- Frontend (React + Vite): [jelenProgramming/invoicer-web](https://github.com/jelenProgramming/invoicer-web)
+
 ## What it shows
 
 - Token authentication with Laravel Sanctum (register / login / logout / me)
@@ -47,14 +50,15 @@ php artisan migrate
 php artisan serve            # http://127.0.0.1:8000
 ```
 
-SQLite by default, so no database setup.
+SQLite by default, so no database setup. Run the tests with `php artisan test`.
 
 ## Deploy to Railway
 
-1. Push this folder to its own GitHub repo.
-2. Railway → New Project → Deploy from GitHub repo (it uses `nixpacks.toml`).
-3. Set env vars: `APP_KEY` (from `php artisan key:generate --show`),
+1. Railway → New Project → Deploy from GitHub repo (it uses `nixpacks.toml`).
+2. Set env vars: `APP_KEY` (from `php artisan key:generate --show`),
    `APP_ENV=production`, `APP_DEBUG=false`.
-4. For persistent data, add a Railway Postgres and set `DB_CONNECTION=pgsql` + the `DB_*` vars.
+3. For persistent data, add a Railway Postgres and set `DB_CONNECTION=pgsql` + the `DB_*` vars.
 
 Then set the frontend's `VITE_API_URL` to your Railway URL.
+
+There is also a `Dockerfile` + `render.yaml` if you'd rather deploy on Render.

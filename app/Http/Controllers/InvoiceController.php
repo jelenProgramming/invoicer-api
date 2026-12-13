@@ -25,15 +25,9 @@ class InvoiceController extends Controller
         $this->assertClientOwned($request, $data['client_id']);
 
         $invoice = DB::transaction(function () use ($request, $data) {
-            $invoice = $request->user()->invoices()->create([
-                'client_id' => $data['client_id'],
-                'number' => $this->nextNumber($request),
-                'issue_date' => $data['issue_date'],
-                'due_date' => $data['due_date'] ?? null,
-                'status' => $data['status'] ?? 'draft',
-                'tax_rate' => $data['tax_rate'] ?? 0,
-                'notes' => $data['notes'] ?? null,
-            ]);
+            $invoice = $request->user()->invoices()->create(
+                ['number' => $this->nextNumber($request)] + $this->invoice_fields($data, 'draft')
+            );
             $invoice->items()->createMany($data['items']);
 
             return $invoice;
@@ -56,14 +50,7 @@ class InvoiceController extends Controller
         $this->assertClientOwned($request, $data['client_id']);
 
         DB::transaction(function () use ($invoice, $data) {
-            $invoice->update([
-                'client_id' => $data['client_id'],
-                'issue_date' => $data['issue_date'],
-                'due_date' => $data['due_date'] ?? null,
-                'status' => $data['status'] ?? $invoice->status,
-                'tax_rate' => $data['tax_rate'] ?? 0,
-                'notes' => $data['notes'] ?? null,
-            ]);
+            $invoice->update($this->invoice_fields($data, $invoice->status));
             $invoice->items()->delete(); // a failed insert must not leave the invoice with no lines
             $invoice->items()->createMany($data['items']);
         });
@@ -130,6 +117,18 @@ class InvoiceController extends Controller
             'items.*.quantity' => ['required', 'numeric', 'min:0'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
         ]);
+    }
+
+    private function invoice_fields(array $data, string $defaultStatus): array
+    {
+        return [
+            'client_id' => $data['client_id'],
+            'issue_date' => $data['issue_date'],
+            'due_date' => $data['due_date'] ?? null,
+            'status' => $data['status'] ?? $defaultStatus,
+            'tax_rate' => $data['tax_rate'] ?? 0,
+            'notes' => $data['notes'] ?? null,
+        ];
     }
 
     private function nextNumber(Request $request): string

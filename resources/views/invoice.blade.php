@@ -21,7 +21,7 @@
   table.items th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #999; border-bottom: 2px solid #eee; padding: 8px 6px; }
   table.items th.r, table.items td.r { text-align: right; }
   table.items td { padding: 11px 6px; border-bottom: 1px solid #f0f0f0; }
-  .totals { width: 260px; margin-left: auto; margin-top: 14px; }
+  .totals { width: 260px; margin-left: auto; margin-top: 14px; border-collapse: collapse; }
   .totals td { padding: 7px 6px; }
   .totals .tlabel { color: #777; }
   .totals .r { text-align: right; }

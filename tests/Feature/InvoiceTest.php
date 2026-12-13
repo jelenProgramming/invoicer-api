@@ -53,6 +53,19 @@ class InvoiceTest extends TestCase
         $response->assertJsonValidationErrors('items');
     }
 
+    public function test_due_date_cannot_be_before_issue_date(): void
+    {
+        $user = User::factory()->create();
+        $client = $user->clients()->create(['name' => 'Acme']);
+        $data = $this->invoiceData($client->id);
+        $data['due_date'] = '2026-11-30';
+
+        $response = $this->actingAs($user)->postJson('/api/invoices', $data);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('due_date');
+    }
+
     public function test_show_update_and_delete_invoice(): void
     {
         $user = User::factory()->create();

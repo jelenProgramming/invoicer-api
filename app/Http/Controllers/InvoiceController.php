@@ -116,7 +116,7 @@ class InvoiceController extends Controller
         return $request->validate([
             'client_id' => ['required', 'integer', 'exists:clients,id'],
             'issue_date' => ['required', 'date'],
-            'due_date' => ['nullable', 'date'],
+            'due_date' => ['nullable', 'date', 'after_or_equal:issue_date'],
             'status' => ['nullable', 'in:draft,sent,paid'],
             'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'notes' => ['nullable', 'string'],

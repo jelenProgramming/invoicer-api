@@ -90,18 +90,24 @@ class InvoiceController extends Controller
     public function stats(Request $request)
     {
         $invoices = $request->user()->invoices()->with('items')->get();
+        $totalInvoiced = 0;
+        $paid = 0;
+        $outstanding = 0;
 
-        $sum = fn ($status) => round(
-            $invoices->where('status', $status)->sum(fn ($i) => $i->total), 2
-        );
+        foreach ($invoices as $invoice) {
+            $totalInvoiced += $invoice->total;
+            if ($invoice->status === 'paid') {
+                $paid += $invoice->total;
+            } else {
+                $outstanding += $invoice->total; // draft and sent are both still unpaid
+            }
+        }
 
         return response()->json([
             'count' => $invoices->count(),
-            'total_invoiced' => round($invoices->sum(fn ($i) => $i->total), 2),
-            'paid' => $sum('paid'),
-            'outstanding' => round(
-                $invoices->whereIn('status', ['draft', 'sent'])->sum(fn ($i) => $i->total), 2
-            ),
+            'total_invoiced' => round($totalInvoiced, 2),
+            'paid' => round($paid, 2),
+            'outstanding' => round($outstanding, 2),
         ]);
     }
 

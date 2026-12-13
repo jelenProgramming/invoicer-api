@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class InvoiceController extends Controller
 {
@@ -23,17 +24,20 @@ class InvoiceController extends Controller
         $data = $this->validateInvoice($request);
         $this->assertClientOwned($request, $data['client_id']);
 
-        $invoice = $request->user()->invoices()->create([
-            'client_id' => $data['client_id'],
-            'number' => $this->nextNumber($request),
-            'issue_date' => $data['issue_date'],
-            'due_date' => $data['due_date'] ?? null,
-            'status' => $data['status'] ?? 'draft',
-            'tax_rate' => $data['tax_rate'] ?? 0,
-            'notes' => $data['notes'] ?? null,
-        ]);
+        $invoice = DB::transaction(function () use ($request, $data) {
+            $invoice = $request->user()->invoices()->create([
+                'client_id' => $data['client_id'],
+                'number' => $this->nextNumber($request),
+                'issue_date' => $data['issue_date'],
+                'due_date' => $data['due_date'] ?? null,
+                'status' => $data['status'] ?? 'draft',
+                'tax_rate' => $data['tax_rate'] ?? 0,
+                'notes' => $data['notes'] ?? null,
+            ]);
+            $invoice->items()->createMany($data['items']);
 
-        $invoice->items()->createMany($data['items']);
+            return $invoice;
+        });
 
         return response()->json($invoice->load(['client', 'items']), 201);
     }
@@ -51,17 +55,18 @@ class InvoiceController extends Controller
         $data = $this->validateInvoice($request);
         $this->assertClientOwned($request, $data['client_id']);
 
-        $invoice->update([
-            'client_id' => $data['client_id'],
-            'issue_date' => $data['issue_date'],
-            'due_date' => $data['due_date'] ?? null,
-            'status' => $data['status'] ?? $invoice->status,
-            'tax_rate' => $data['tax_rate'] ?? 0,
-            'notes' => $data['notes'] ?? null,
-        ]);
-
-        $invoice->items()->delete();
-        $invoice->items()->createMany($data['items']);
+        DB::transaction(function () use ($invoice, $data) {
+            $invoice->update([
+                'client_id' => $data['client_id'],
+                'issue_date' => $data['issue_date'],
+                'due_date' => $data['due_date'] ?? null,
+                'status' => $data['status'] ?? $invoice->status,
+                'tax_rate' => $data['tax_rate'] ?? 0,
+                'notes' => $data['notes'] ?? null,
+            ]);
+            $invoice->items()->delete(); // a failed insert must not leave the invoice with no lines
+            $invoice->items()->createMany($data['items']);
+        });
 
         return response()->json($invoice->fresh()->load(['client', 'items']));
     }

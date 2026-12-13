@@ -16,13 +16,7 @@ class ClientController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'email'],
-            'address' => ['nullable', 'string'],
-        ]);
-
-        $client = $request->user()->clients()->create($data);
+        $client = $request->user()->clients()->create($this->validate_client($request));
 
         return response()->json($client, 201);
     }
@@ -30,14 +24,7 @@ class ClientController extends Controller
     public function update(Request $request, Client $client)
     {
         $this->authorizeOwner($request, $client);
-
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'email'],
-            'address' => ['nullable', 'string'],
-        ]);
-
-        $client->update($data);
+        $client->update($this->validate_client($request));
 
         return response()->json($client);
     }
@@ -48,6 +35,15 @@ class ClientController extends Controller
         $client->delete();
 
         return response()->json(['deleted' => true]);
+    }
+
+    private function validate_client(Request $request): array
+    {
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['nullable', 'email'],
+            'address' => ['nullable', 'string'],
+        ]);
     }
 
     private function authorizeOwner(Request $request, Client $client): void

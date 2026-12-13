@@ -123,9 +123,13 @@ class InvoiceController extends Controller
 
     private function nextNumber(Request $request): string
     {
-        $count = $request->user()->invoices()->count() + 1;
+        $last = $request->user()->invoices()->latest('id')->first();
+        $next = 1;
+        if ($last) {
+            $next = (int) substr($last->number, 4) + 1; // "INV-0007" -> 8, counting rows gave a number that already exists after a delete
+        }
 
-        return 'INV-'.str_pad((string) $count, 4, '0', STR_PAD_LEFT);
+        return 'INV-'.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 
     private function assertOwned(Request $request, Invoice $invoice): void

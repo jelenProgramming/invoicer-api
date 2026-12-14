@@ -106,4 +106,19 @@ class InvoiceTest extends TestCase
         $this->assertEquals(305, $response->json('paid'));
         $this->assertEquals(305, $response->json('outstanding'));
     }
+
+    public function test_stats_overdue_counts_only_sent_invoices_past_due(): void
+    {
+        $user = User::factory()->create();
+        $client = $user->clients()->create(['name' => 'Acme']);
+        $data = $this->invoiceData($client->id); // sent, due 2026-12-31, 305 each
+        $this->actingAs($user)->postJson('/api/invoices', $data);
+        $data['status'] = 'draft';
+        $this->actingAs($user)->postJson('/api/invoices', $data);
+        $this->travelTo('2027-01-05');
+
+        $response = $this->actingAs($user)->getJson('/api/stats');
+
+        $this->assertEquals(305, $response->json('overdue'));
+    }
 }

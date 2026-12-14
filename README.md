@@ -15,7 +15,7 @@ Built with Laravel + Sanctum (token auth) + dompdf.
 - Nested writes: an invoice is created with its line items in one request
 - Computed money fields (subtotal, tax, total) as model accessors
 - Server-side PDF generation from a Blade template
-- A dashboard stats endpoint (total invoiced, paid, outstanding)
+- A dashboard stats endpoint (total invoiced, paid, outstanding, overdue)
 
 ## Endpoints
 

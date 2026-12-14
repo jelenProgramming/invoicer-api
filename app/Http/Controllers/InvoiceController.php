@@ -85,6 +85,7 @@ class InvoiceController extends Controller
         $totalInvoiced = 0;
         $paid = 0;
         $outstanding = 0;
+        $overdue = 0;
 
         foreach ($invoices as $invoice) {
             $totalInvoiced += $invoice->total;
@@ -93,6 +94,9 @@ class InvoiceController extends Controller
             } else {
                 $outstanding += $invoice->total; // draft and sent are both still unpaid
             }
+            if ($this->is_overdue($invoice)) {
+                $overdue += $invoice->total;
+            }
         }
 
         return response()->json([
@@ -100,7 +104,14 @@ class InvoiceController extends Controller
             'total_invoiced' => round($totalInvoiced, 2),
             'paid' => round($paid, 2),
             'outstanding' => round($outstanding, 2),
+            'overdue' => round($overdue, 2),
         ]);
+    }
+
+    private function is_overdue(Invoice $invoice): bool
+    {
+        // a draft never reached the client, so it can't be late
+        return $invoice->status === 'sent' && $invoice->due_date && $invoice->due_date->lt(today());
     }
 
     private function validateInvoice(Request $request): array

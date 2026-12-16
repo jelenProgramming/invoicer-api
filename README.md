@@ -11,7 +11,7 @@ Built with Laravel + Sanctum (token auth) + dompdf.
 
 - Token authentication with Laravel Sanctum (register / login / logout / me)
 - Per-user authorization: you can only touch your own clients and invoices (403 otherwise)
-- Relations: User → Clients → Invoices → InvoiceItems
+- Relations: User -> Clients -> Invoices -> InvoiceItems
 - Nested writes: an invoice is created with its line items in one request
 - Computed money fields (subtotal, tax, total) as model accessors
 - Server-side PDF generation from a Blade template
@@ -54,7 +54,7 @@ SQLite by default, so no database setup. Run the tests with `php artisan test`.
 
 ## Deploy to Railway
 
-1. Railway → New Project → Deploy from GitHub repo (it uses `nixpacks.toml`).
+1. In Railway, create a New Project and deploy from this GitHub repo (it uses `nixpacks.toml`).
 2. Set env vars: `APP_KEY` (from `php artisan key:generate --show`),
    `APP_ENV=production`, `APP_DEBUG=false`.
 3. For persistent data, add a Railway Postgres and set `DB_CONNECTION=pgsql` + the `DB_*` vars.
